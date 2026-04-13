@@ -1,0 +1,17 @@
+spring:
+  datasource:
+    url: jdbc:mariadb://mariadb-service:3306/db_member
+    username: spring
+    password: spring123
+    driver-class-name: org.mariadb.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.MariaDBDialect
+
+server:
+  port: 8080

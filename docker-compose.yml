@@ -1,0 +1,42 @@
+services:
+  mariadb_member:
+    image: mariadb:10.11
+    container_name: mariadb_member
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: db_member
+      MYSQL_USER: spring
+      MYSQL_PASSWORD: spring123
+    ports:
+      - "3306:3306"
+    volumes:
+      - ./mariadb/init.sql:/docker-entrypoint-initdb.d/init.sql
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--su=mysql", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  member_api:
+    build:
+      context: ./member-api
+      dockerfile: Dockerfile
+    container_name: member_api
+    ports:
+      - "8080:8080"
+    depends_on:
+      mariadb_member:
+        condition: service_healthy
+    restart: unless-stopped
+
+  adminer:
+    image: adminer
+    container_name: adminer_db
+    restart: unless-stopped
+    environment:
+      ADMINER_DEFAULT_SERVER: mariadb_member
+    ports:
+      - "8081:8080"
+    depends_on:
+      - mariadb_member

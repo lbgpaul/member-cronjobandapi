@@ -1,0 +1,21 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: db-writer
+spec:
+  schedule: "*/1 * * * *"  # Run every minute
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          containers:
+          - name: db-writer-container
+            image: member-project-member_api:latest
+            imagePullPolicy: Never
+            args: ["--run-cronjob"]
+            env:
+            - name: SPRING_DATASOURCE_URL
+              value: jdbc:mariadb://mariadb-service:3306/db_member
+          restartPolicy: OnFailure
